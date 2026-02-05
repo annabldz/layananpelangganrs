@@ -1,0 +1,55 @@
+@extends('layouts.app')
+
+@section('title', 'Kategori Pengaduan - Trash')
+
+@section('content')
+<div class="container">
+    <div class="row">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h3>Kategori Pengaduan - Trash</h3>
+            <a href="{{ route('kategori-pengaduan.index') }}" class="btn btn-secondary">Kembali</a>
+        </div>
+
+        <div class="col-12 mt-3">
+            @if($errors->has('kategori'))
+                <div class="alert alert-danger">{{ $errors->first('kategori') }}</div>
+            @endif
+
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Nama</th>
+                            <th>Slug</th>
+                            <th>Dihapus Pada</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($items as $item)
+                            <tr>
+                                <td>{{ $item->name }}</td>
+                                <td>{{ $item->slug }}</td>
+                                <td>{{ $item->deleted_at }}</td>
+                                <td>
+                                    <form action="{{ route('kategori-pengaduan.restore', $item->id) }}" method="POST" class="d-inline">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Restore kategori?')">Restore</button>
+                                    </form>
+                                    <form action="{{ route('kategori-pengaduan.force-delete', $item->id) }}" method="POST" class="d-inline">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Hapus permanen kategori?')">Hapus Permanen</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            {{ $items->links() }}
+        </div>
+    </div>
+</div>
+@endsection
